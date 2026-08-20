@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Tracker</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; padding: 20px; margin: 0; }
+    h2 { color: #1a1a1a; text-align: center; margin-bottom: 25px; }
+    .subject { background: white; padding: 15px; margin-bottom: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .subject h3 { margin: 0 0 10px 0; font-size: 1.2rem; color: #0056b3; }
+    .progress-bar { width: 100%; background: #e9ecef; border-radius: 8px; height: 12px; overflow: hidden; margin-bottom: 12px;}
+    .progress-fill { height: 100%; background: #28a745; width: 0%; transition: width 0.4s ease; }
+    .controls { display: flex; justify-content: space-between; align-items: center; color: #555; font-size: 0.95rem; }
+    .btn-group button { padding: 8px 16px; margin-left: 5px; border: none; border-radius: 6px; background: #0056b3; color: white; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
+    .btn-group button:active { background: #004494; }
+  </style>
+</head>
+<body>
+
+  <h2>NEET 2026 Tracker</h2>
+
+  <div id="app"></div>
+
+  <script>
+    // Default curriculum setup
+    const defaultData = [
+      { name: 'Physics', completed: 0, total: 30 },
+      { name: 'Chemistry', completed: 0, total: 30 },
+      { name: 'Biology', completed: 0, total: 38 },
+      { name: 'Mathematics', completed: 0, total: 15 }
+    ];
+
+    // Load saved data from phone's local storage
+    let subjects = JSON.parse(localStorage.getItem('studyData')) || defaultData;
+
+    function saveData() {
+      localStorage.setItem('studyData', JSON.stringify(subjects));
+      render();
+    }
+
+    function updateProgress(index, amount) {
+      subjects[index].completed += amount;
+      if (subjects[index].completed < 0) subjects[index].completed = 0;
+      if (subjects[index].completed > subjects[index].total) subjects[index].completed = subjects[index].total;
+      saveData();
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      app.innerHTML = '';
+      
+      subjects.forEach((sub, index) => {
+        const percent = Math.round((sub.completed / sub.total) * 100);
+        
+        app.innerHTML += `
+          <div class="subject">
+            <h3>${sub.name}</h3>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: ${percent}%"></div>
+            </div>
+            <div class="controls">
+              <span>${sub.completed} / ${sub.total} Chapters (${percent}%)</span>
+              <div class="btn-group">
+                <button onclick="updateProgress(${index}, -1)">-</button>
+                <button onclick="updateProgress(${index}, 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // Start the app
+    render();
+  </script>
+</body>
+</html>
